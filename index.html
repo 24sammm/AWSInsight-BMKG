@@ -6,7 +6,8 @@
 <title>AWS Insight - BMKG</title>
 <link rel="icon" type="image/png" href="Logo_BMKG_(2010).png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -32,7 +33,7 @@ button{font:inherit;cursor:pointer}
 .btn-out{background:none;border:1px solid #666;color:#fff;border-radius:3px;padding:4px 10px}
 .btn-out:hover{border-color:#fff}
 /* Bar user + tombol keluar di landing (tampil saat sudah login) */
-#userBar{display:flex;align-items:center;gap:10px;margin-top:16px}
+#userBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:16px}
 #userBar small{margin:0;color:#555}
 .btn-out-dark{background:#fff;border:1px solid #0b3d6e;color:#0b3d6e;border-radius:4px;padding:7px 20px;font-weight:600}
 .btn-out-dark:hover{background:#0b3d6e;color:#fff}
@@ -206,6 +207,53 @@ th.ck,td.ck{text-align:center;width:34px}
 th.ck{background:#f7f7f7}
 td.bsk{background:#fff3cd}
 .basketnote{color:#888;font-size:12px;margin:-4px 0 8px}
+.an-intro{padding:12px 16px;color:#666;background:#f7fbfe;border-bottom:1px solid #d9e8f2}
+.an-box{margin:16px;border:1px solid #ddd;border-radius:4px;background:#fff}
+.an-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px;border-bottom:1px solid #eee}
+.an-tools label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555}
+.an-tools select,.an-tools input[type=file]{min-height:32px;border:1px solid #ccc;border-radius:3px;padding:5px 8px;font:inherit;background:#fff;max-width:min(520px,80vw)}
+.an-tools input[type=file]{height:auto}
+.an-status{padding:10px 14px;color:#666;font-size:12px}
+.an-table{overflow:auto;margin:0 14px 14px;border:1px solid #ddd}
+.an-table table{min-width:max-content;width:100%}
+.an-table th:first-child{position:sticky;left:0;z-index:1}
+.an-table td:first-child{position:sticky;left:0;background:#f7f7f7;font-weight:600}
+.an-table td.missing{background:#fff3cd;color:#8a6d3b;font-style:italic}
+/* ===== SECTION GRAFIK ===== */
+.gsec{margin:22px 16px 28px;border:1px solid #dbe3eb;border-radius:10px;background:#fff;box-shadow:0 4px 18px rgba(20,49,77,.07);overflow:hidden}
+.ghead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:18px 20px;border-bottom:1px solid #e3eaf0;background:linear-gradient(110deg,#f4f9fd,#fff)}
+.ghead h3{margin:2px 0 3px;font-size:18px;font-weight:700;color:#183b5b}
+.ghead p{margin:0;color:#718096;font-size:12px}
+.geye{font-size:10px;font-weight:700;letter-spacing:1.15px;color:#3781ae;text-transform:uppercase}
+.gactions{display:flex;gap:8px;flex-wrap:wrap}
+.gactions .b{height:34px;border-radius:5px;font-weight:600}
+.gbar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;padding:14px 16px;background:#f8fafc;border-bottom:1px solid #e8edf2}
+.ggroup{min-width:0;padding:12px;border:1px solid #e1e8ef;border-radius:7px;background:#fff}
+.ggroup-title{margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:.45px;color:#64778a;text-transform:uppercase}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px}
+.gbar label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;font-weight:600;color:#526476}
+.gbar select{width:100%;height:34px;border:1px solid #d3dce5;border-radius:5px;padding:0 9px;font:inherit;font-size:12px;font-weight:400;color:#334155;background:#fff}
+.gbar select:focus,.gedit input:focus{outline:2px solid #b5d8ee;border-color:#3a8fc7}
+.gbar #gw{height:98px;padding:5px}
+.gbar .chk{flex-direction:row;align-items:center;gap:7px;min-height:30px;padding:5px 0;font-size:11px;font-weight:500;color:#526476}
+.gbar .chk input{accent-color:#247eaf}
+.gwrap{position:relative;height:440px;padding:18px 20px 14px;background:#fff}
+.gempty{margin:16px;padding:32px;text-align:center;color:#738294;background:#f8fafc;border:1px dashed #ccd7e1;border-radius:7px}
+.gtips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 20px 14px;color:#718096;font-size:11px}
+.gtips #gAgg{font-weight:600;color:#43647f}
+.gedit{border-top:1px solid #e8edf2;background:#fbfcfd}
+.gedit summary{padding:12px 18px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;color:#496175}
+.gedit summary::-webkit-details-marker{display:none}
+.gedit summary:after{content:'＋';float:right;color:#3781ae;font-size:15px;line-height:12px}
+.gedit[open] summary:after{content:'−'}
+.gedit-body{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;padding:10px 18px 14px;border-top:1px solid #edf1f4}
+.gedit .gcols{display:flex;flex-wrap:wrap;gap:8px 14px}
+.gedit .gcol{display:flex;align-items:center;gap:6px;font-size:11px;color:#526476;text-align:left}
+.gedit .gcol>span{line-height:1.2}
+.gedit input[type=color]{width:30px;height:26px;padding:2px;border:1px solid #d3dce5;border-radius:4px;background:#fff;cursor:pointer}
+.gedit input[type=text]{height:30px;border:1px solid #d3dce5;border-radius:4px;padding:0 9px;font:inherit;font-size:12px}
+@media(max-width:760px){.gbar{grid-template-columns:1fr}.gwrap{height:350px;padding:12px}.ghead{padding:15px}.gsec{margin:16px 10px 22px}}
+@media(max-width:440px){.ggrid{grid-template-columns:1fr}.gwrap{height:300px}.gactions{width:100%}.gactions .b{flex:1;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -253,6 +301,7 @@ td.bsk{background:#fff3cd}
   <small id="fmtHint" hidden>Format: .xlsx / .xls / .csv</small>
   <div id="userBar" hidden>
     <small id="whoami"></small>
+    <button class="btn-out-dark" id="analysisBtnLanding">Analisis Bulanan / Tahunan</button>
     <button class="btn-out-dark" id="logoutLanding">Keluar</button>
   </div>
 </section>
@@ -260,7 +309,7 @@ td.bsk{background:#fff3cd}
 
 <!-- ===== HALAMAN 2: TAMPILAN DATA ===== -->
 <section id="app" hidden>
-  <div class="nav"><b>AWS Data</b><span style="display:flex;gap:8px"><button onclick="$('file').click()">Unggah Data Baru</button><button class="btn-out" id="logoutBtn">Keluar</button></span></div>
+  <div class="nav"><b>AWS Data</b><span style="display:flex;gap:8px"><button id="analysisBtnApp">Analisis Bulanan / Tahunan</button><button onclick="$('file').click()">Unggah Data Baru</button><button class="btn-out" id="logoutBtn">Keluar</button></span></div>
   <div class="ph"><h2>Data Stasiun</h2><span id="stn"></span></div>
 
   <div class="fbar">
@@ -281,6 +330,7 @@ td.bsk{background:#fff3cd}
         <option value="min">Per menit (semua data)</option>
         <option value="hour">Maks per jam</option>
         <option value="day">Maks per hari</option>
+        <option value="dayavg">Rata-rata per hari</option>
         <option value="fklim71">Fklim71 (observasi -10 menit)</option>
       </select>
     </label>
@@ -311,6 +361,64 @@ td.bsk{background:#fff3cd}
       <div class="pg" id="pg"></div>
     </div>
     <div style="margin-top:14px"><button class="b green" style="height:36px" id="bx">Export Excel</button></div>
+  </div>
+
+  <!-- ===== SECTION: VISUALISASI GRAFIK (mengikuti filter & data yang tampil) ===== -->
+  <div class="gsec">
+    <div class="ghead">
+      <div><span class="geye">Eksplorasi data AWS</span><h3>Visualisasi Grafik</h3><p>Grafik mengikuti filter dan tampilan data yang sedang aktif.</p></div>
+      <div class="gactions"><button class="b blue" id="gzr">Reset Zoom</button><button class="b green" id="gsave">Simpan Gambar (JPG)</button></div>
+    </div>
+    <div class="gbar">
+      <div class="ggroup">
+        <div class="ggroup-title">Data dan jenis grafik</div>
+        <div class="ggrid">
+          <label title="Ctrl/Shift+klik untuk memilih lebih dari satu parameter">Parameter<select id="gw" multiple size="5"></select></label>
+          <label>Jenis Grafik<select id="gt"><option value="line">Garis</option><option value="bar">Batang</option><option value="scatter">Titik (scatter)</option></select></label>
+        </div>
+      </div>
+      <div class="ggroup">
+        <div class="ggroup-title">Ringkasan dan tampilan</div>
+        <div class="ggrid">
+          <label title="Rentang panjang diringkas agar grafik terbaca">Agregasi Waktu<select id="gba"><option value="auto">Otomatis (sesuai rentang)</option><option value="none">Tanpa agregasi</option><option value="h">Per jam</option><option value="d">Per hari</option><option value="w">Per minggu</option><option value="m">Per bulan</option></select></label>
+          <label title="Dipakai saat data diringkas (agregasi)">Statistik<select id="gs"><option value="avg">Rata-rata</option><option value="max">Maksimum</option><option value="min">Minimum</option></select></label>
+          <label class="chk"><input type="checkbox" id="gp"> Tampilkan titik data</label>
+          <label class="chk"><input type="checkbox" id="gfl"> Isi area grafik</label>
+          <label class="chk"><input type="checkbox" id="gl"> Garis tipis</label>
+          <label class="chk"><input type="checkbox" id="ggx" checked> Grid vertikal</label>
+          <label class="chk"><input type="checkbox" id="ggy" checked> Grid horizontal</label>
+        </div>
+      </div>
+    </div>
+    <details class="gedit">
+      <summary>Pengaturan tampilan grafik</summary>
+      <div class="gedit-body"><div class="gcols" id="gCols"></div>
+        <label class="gcol">Latar <input type="color" id="gbg" value="#ffffff" title="Warna latar belakang grafik"></label>
+        <label class="gcol">Judul <input type="text" id="gtitle" placeholder="(tanpa judul)" size="20"></label>
+        <label class="gcol"><input type="checkbox" id="g2x"> Ukuran 2x (lebih tajam)</label>
+      </div>
+    </details>
+    <div class="gwrap" id="gCanvasBox"><canvas id="gc"></canvas></div>
+    <div class="gempty" id="gEmpty" hidden>Tidak ada data pada filter ini.</div>
+    <div class="gtips"><span id="gAgg"></span>Scroll = zoom • Tahan &amp; geser = pan • Grafik mengikuti filter &amp; tampilan data di atas (menit/jam/hari/Fklim71).</div>
+  </div>
+</section>
+
+<!-- ===== HALAMAN ANALISIS BULANAN / TAHUNAN ===== -->
+<section id="analysisPage" hidden>
+  <div class="nav"><b>Analisis AWS</b><span style="display:flex;gap:8px"><button id="analysisBack">Kembali</button><button class="btn-out" id="analysisLogout">Keluar</button></span></div>
+  <div class="ph"><h2>Analisis Bulanan dan Tahunan</h2></div>
+  <div class="an-intro">Unggah satu atau beberapa file Excel/CSV. Analisis tersedia jika data mencakup lebih dari satu bulan atau jika lebih dari satu file diunggah. Parameter digabung berdasarkan nama kolom; sel kuning menandakan data parameter tidak tersedia pada periode itu.</div>
+  <div class="an-box">
+    <div class="an-tools">
+      <label>File data (bisa pilih beberapa)<input id="analysisFiles" type="file" accept=".xlsx,.xls,.csv" multiple></label>
+      <label>Periode<select id="analysisPeriod"><option value="month">Bulanan</option><option value="year">Tahunan</option></select></label>
+      <label>Statistik<select id="analysisStat"><option value="max">Nilai maksimum</option><option value="avg">Rata-rata</option></select></label>
+      <button class="b blue" id="runAnalysis">Analisis</button>
+      <button class="b green" id="exportAnalysis" disabled>Export Excel</button>
+    </div>
+    <div class="an-status" id="analysisStatus">Pilih file untuk memulai analisis.</div>
+    <div class="an-table" id="analysisTableBox" hidden><table><thead id="analysisHead"></thead><tbody id="analysisBody"></tbody></table></div>
   </div>
 </section>
 
@@ -389,6 +497,7 @@ async function doLogout() {
   try { await fetch('/api/logout', { method: 'POST' }); } catch {}
   LOGGED_IN = false;
   $('app').hidden = true;
+  $('analysisPage').hidden = true;
   $('landing').hidden = false;
   $('btnUp').hidden = true;
   $('fmtHint').hidden = true;
@@ -399,6 +508,22 @@ async function doLogout() {
 }
 $('logoutBtn').onclick = doLogout;
 $('logoutLanding').onclick = doLogout;
+$('analysisLogout').onclick = doLogout;
+
+let analysisReturnPage = 'landing';
+let analysisModel = null;
+function openAnalysis(from) {
+  if (!LOGGED_IN) { alert('Silakan login terlebih dahulu.'); return; }
+  analysisReturnPage = from;
+  $('landing').hidden = true; $('app').hidden = true; $('analysisPage').hidden = false;
+}
+function closeAnalysis() {
+  $('analysisPage').hidden = true;
+  $(analysisReturnPage).hidden = false;
+}
+$('analysisBtnLanding').onclick = () => openAnalysis('landing');
+$('analysisBtnApp').onclick = () => openAnalysis('app');
+$('analysisBack').onclick = closeAnalysis;
 
 // Nama kolom yang ditampilkan (kolom tak dikenal memakai nama aslinya)
 const LBL = {
@@ -411,6 +536,19 @@ const SKIP = /^(id\b|nama|latt?itude|longitude|lat$|lon$|no$)/i;
 
 let P = [], rows = [], view = [], L = [], desc = true, page = 1, size = 10;
 const basket = new Set();   // waktu (UTC menit) baris yang ditambahkan ke pilihan
+
+/* ---------- Visualisasi grafik (Chart.js, gaya matplotlib) ---------- */
+const GCOL = ['#3b6db5', '#d95f39', '#579e57', '#8b62c5', '#c9a237', '#4fa7ad', '#b5556f', '#7f7f7f'];
+let chart = null;
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tsLabel(ts, mode) {
+  const d = new Date(ts);
+  if (mode === 'min') return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  if (mode === 'h') return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)} ${pad(d.getUTCHours())}:00`;
+  if (mode === 'd') return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+  if (mode === 'm') return `${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
 
 /* ---------- Baca waktu dari Excel (serial / "YYYY-MM-DD HH:MM" / "DD/MM/YYYY HH:MM") ---------- */
 function parseT(v) {
@@ -467,6 +605,149 @@ async function load(f) {
   } catch (err) { hideLoader(); alert('Gagal membaca file: ' + err.message); }
 }
 
+/* ---------- Analisis bulanan / tahunan dari satu atau beberapa workbook ---------- */
+const analysisNameKey = s => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const analysisAliases = new Map();
+Object.entries(LBL).forEach(([key, label]) => {
+  analysisAliases.set(analysisNameKey(key), key);
+  analysisAliases.set(analysisNameKey(label), key);
+});
+function analysisParamKey(header) {
+  const n = analysisNameKey(header);
+  return analysisAliases.get(n) || n;
+}
+function analysisFileData(file) {
+  return file.arrayBuffer().then(buf => {
+    const wb = XLSX.read(buf, { type: 'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    if (!sheet) throw new Error('sheet pertama kosong');
+    const a = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+    if (!a.length || !a[0]) throw new Error('baris header kosong');
+    const H = a[0].map(x => String(x ?? '').trim());
+    const ti = H.findIndex(h => /tanggal|waktu|time|date/i.test(h));
+    if (ti < 0) throw new Error('kolom tanggal/waktu tidak ditemukan');
+    const cols = H.map((h, i) => ({ h, i })).filter(c => c.i !== ti && c.h &&
+      !SKIP.test(c.h) && !/_?flag$/i.test(c.h) &&
+      a.slice(1).some(r => r && r[c.i] != null && String(r[c.i]).trim() !== '' && Number.isFinite(Number(r[c.i]))));
+    const params = cols.map(c => ({ key: analysisParamKey(c.h), name: LBL[analysisParamKey(c.h)] || c.h, index: c.i }));
+    const records = [];
+    for (const r of a.slice(1)) {
+      if (!r) continue;
+      const t = parseT(r[ti]);
+      if (!t) continue;
+      const values = new Map();
+      for (const p of params) {
+        const v = r[p.index];
+        if (v != null && String(v).trim() !== '' && Number.isFinite(Number(v))) values.set(p.key, Number(v));
+      }
+      records.push({ date: t.date, year: t.y, month: t.mo, values });
+    }
+    if (!records.length) throw new Error('baris tanggal yang valid tidak ditemukan');
+    return { fileName: file.name, params, records };
+  });
+}
+function addAnalysisValue(target, key, value) {
+  let a = target.get(key);
+  if (!a) { a = { sum: 0, count: 0, max: null }; target.set(key, a); }
+  a.sum += value; a.count++;
+  if (a.max == null || value > a.max) a.max = value;
+}
+function mergeAnalysisValue(target, key, value) {
+  let a = target.get(key);
+  if (!a) { a = { sum: 0, count: 0, max: null }; target.set(key, a); }
+  a.sum += value.sum; a.count += value.count;
+  if (value.max != null && (a.max == null || value.max > a.max)) a.max = value.max;
+}
+function buildAnalysisModel(filesData) {
+  const params = new Map(), months = new Map(), monthKeys = new Set();
+  for (const f of filesData) {
+    f.params.forEach(p => { if (!params.has(p.key)) params.set(p.key, { key: p.key, name: p.name }); });
+    for (const r of f.records) {
+      const mk = `${r.year}-${pad(r.month)}`;
+      monthKeys.add(mk);
+      if (!months.has(mk)) months.set(mk, new Map());
+      const bucket = months.get(mk);
+      r.values.forEach((v, key) => addAnalysisValue(bucket, key, v));
+    }
+  }
+  return { files: filesData.map(f => f.fileName), params: [...params.values()].sort((a, b) => a.name.localeCompare(b.name, 'id')), months, monthKeys };
+}
+function getAnalysisPeriods() {
+  if (!analysisModel) return [];
+  const monthMode = $('analysisPeriod').value === 'month';
+  if (monthMode) return [...analysisModel.months.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([key, stats]) => {
+    const [y, m] = key.split('-').map(Number);
+    return { key, label: `${BLN[m - 1]} ${y}`, stats };
+  });
+  const years = new Map();
+  for (const [mk, stats] of analysisModel.months) {
+    const year = mk.slice(0, 4);
+    if (!years.has(year)) years.set(year, new Map());
+    const ystats = years.get(year);
+    stats.forEach((v, key) => mergeAnalysisValue(ystats, key, v));
+  }
+  return [...years.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([key, stats]) => ({ key, label: key, stats }));
+}
+function analysisValue(a) {
+  if (!a || !a.count) return null;
+  return $('analysisStat').value === 'max' ? a.max : a.sum / a.count;
+}
+function renderAnalysis() {
+  if (!analysisModel) return;
+  const periods = getAnalysisPeriods(), params = analysisModel.params;
+  $('analysisHead').innerHTML = '<tr><th>Periode</th>' + params.map(p => `<th>${p.name}</th>`).join('') + '</tr>';
+  $('analysisBody').innerHTML = periods.map(period => '<tr><td>' + period.label + '</td>' + params.map(p => {
+    const v = analysisValue(period.stats.get(p.key));
+    return v == null ? '<td class="missing" title="Parameter tidak tersedia pada periode ini">— tidak tersedia</td>' : `<td>${Number(v).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>`;
+  }).join('') + '</tr>').join('');
+  $('analysisTableBox').hidden = !periods.length;
+  $('exportAnalysis').disabled = !periods.length;
+  const stat = $('analysisStat').value === 'max' ? 'maksimum' : 'rata-rata';
+  const unit = $('analysisPeriod').value === 'month' ? 'bulan' : 'tahun';
+  $('analysisStatus').textContent = `${analysisModel.files.length} file, ${analysisModel.monthKeys.size} bulan data, ${params.length} parameter. Tabel menampilkan ${stat} per ${unit}. Rata-rata dihitung dari seluruh nilai valid yang tersedia di periode tersebut.`;
+}
+async function runAnalysis() {
+  const files = [...$('analysisFiles').files];
+  if (!files.length) { $('analysisStatus').textContent = 'Pilih minimal satu file Excel/CSV.'; return; }
+  $('runAnalysis').disabled = true; $('exportAnalysis').disabled = true;
+  $('analysisTableBox').hidden = true;
+  $('analysisStatus').textContent = `Membaca ${files.length} file...`;
+  try {
+    const results = await Promise.all(files.map(async file => {
+      try { return { data: await analysisFileData(file) }; }
+      catch (error) { return { error: `${file.name}: ${error.message}` }; }
+    }));
+    const good = results.filter(r => r.data).map(r => r.data), bad = results.filter(r => r.error).map(r => r.error);
+    if (!good.length) throw new Error('Tidak ada file yang berhasil dibaca. Pastikan sheet pertama memiliki kolom tanggal/waktu dan baris data yang valid.');
+    const model = buildAnalysisModel(good);
+    if (!model.params.length) throw new Error('Tidak ditemukan kolom parameter numerik untuk dianalisis.');
+    if (model.monthKeys.size < 2 && good.length < 2) {
+      analysisModel = null;
+      $('analysisStatus').textContent = 'Belum cukup data: unggah file yang mencakup lebih dari satu bulan atau unggah lebih dari satu file.' + (bad.length ? ` File dilewati: ${bad.join('; ')}` : '');
+      $('analysisTableBox').hidden = true;
+      return;
+    }
+    analysisModel = model;
+    renderAnalysis();
+    if (bad.length) $('analysisStatus').textContent += ` File yang dilewati: ${bad.join('; ')}`;
+  } catch (error) {
+    analysisModel = null;
+    $('analysisStatus').textContent = error.message;
+    $('analysisTableBox').hidden = true;
+  } finally { $('runAnalysis').disabled = false; }
+}
+$('runAnalysis').onclick = runAnalysis;
+$('analysisPeriod').onchange = renderAnalysis;
+$('analysisStat').onchange = renderAnalysis;
+$('exportAnalysis').onclick = () => {
+  if (!analysisModel) return;
+  const periods = getAnalysisPeriods(), params = analysisModel.params;
+  const data = [['Periode', ...params.map(p => p.name)], ...periods.map(period => [period.label, ...params.map(p => analysisValue(period.stats.get(p.key)) ?? 'Tidak tersedia')])];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'Analisis');
+  XLSX.writeFile(wb, `AWS_analisis_${$('analysisPeriod').value}_${$('analysisStat').value}.xlsx`);
+};
+
 /* ---------- Isi data kosong dari menit terdekat (per parameter) ---------- */
 function applyFill(on) {
   const n = rows.length;
@@ -491,6 +772,8 @@ function initFilters() {
   const yrs = [...new Set(rows.map(r => r.y))];
   $('fy').innerHTML = '<option value="">Semua</option>' + yrs.map(y => `<option>${y}</option>`).join('');
   $('fh').innerHTML = '<option value="">Semua</option>' + [...Array(24).keys()].map(h => `<option value="${h}">${pad(h)}:00 - ${pad(h)}:59</option>`).join('');
+  $('gw').innerHTML = P.map((p, i) => `<option value="${i}"${i === 0 ? ' selected' : ''}>${p.name}</option>`).join('');
+  resetPcolors(); buildGcolUI();
   $('fm').value = 'min'; $('ff').checked = true; $('fh').disabled = false;
   setDates();
 }
@@ -507,14 +790,19 @@ $('sz').onchange = () => { size = +$('sz').value; page = 1; renderTable(); };
 
 const fmtT = r => `${pad(r.d)}/${pad(r.mo)}/${r.y} ${pad(r.h)}:${pad(r.mi)}:00`;
 
-function agg(list, keyFn, dispFn) {
+function agg(list, keyFn, dispFn, method = 'max') {
   const m = new Map();
   for (const r of list) {
     const k = keyFn(r);
     let o = m.get(k);
-    if (!o) { o = { k, disp: dispFn(r), val: P.map(() => null), fl: P.map(() => false) }; m.set(k, o); }
-    r.val.forEach((v, i) => { if (v != null && (o.val[i] == null || v > o.val[i])) o.val[i] = v; });
+    if (!o) { o = { k, disp: dispFn(r), ts: r.ts, val: P.map(() => null), counts: P.map(() => 0), fl: P.map(() => false) }; m.set(k, o); }
+    r.val.forEach((v, i) => {
+      if (v == null) return;
+      if (method === 'avg') { o.val[i] = (o.val[i] || 0) + v; o.counts[i]++; }
+      else if (o.val[i] == null || v > o.val[i]) o.val[i] = v;
+    });
   }
+  if (method === 'avg') for (const o of m.values()) o.val = o.val.map((v, i) => o.counts[i] ? v / o.counts[i] : null);
   return [...m.values()];
 }
 
@@ -541,12 +829,13 @@ function show() {
   } else {
     L = rows.filter(r => (!y || r.y == y) && (!d1 || r.date >= d1) && (!d2 || r.date <= d2) && (h === '' || r.h == +h) && (o === '' || r.h == +o));
   }
-  if (m === 'min' || m === 'fklim71') view = L.map(r => ({ k: r.t, disp: fmtT(r), val: r.val, fl: r.fl }));
+  if (m === 'min' || m === 'fklim71') view = L.map(r => ({ k: r.t, disp: fmtT(r), ts: r.ts, val: r.val, fl: r.fl }));
   else if (m === 'hour') view = agg(L, r => r.t.slice(0, 13), r => `${pad(r.d)}/${pad(r.mo)}/${r.y} ${pad(r.h)}:00 - ${pad(r.h)}:59 (maks)`);
+  else if (m === 'dayavg') view = agg(L, r => r.date, r => `${pad(r.d)}/${pad(r.mo)}/${r.y} (rata-rata harian)`, 'avg');
   else view = agg(L, r => r.date, r => `${pad(r.d)}/${pad(r.mo)}/${r.y} (maks harian)`);
   if (desc) view.reverse();
   page = 1;
-  renderSummary(); renderHead(); renderTable();
+  renderSummary(); renderHead(); renderTable(); renderChart();
 }
 
 /* ---------- Nilai maksimum semua parameter (beserta waktu kejadian) ---------- */
@@ -637,6 +926,131 @@ $('bx').onclick = () => {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'Data');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mx), 'Nilai Maks');
   XLSX.writeFile(wb, `AWS_${$('fm').value}_${$('fd1').value}_${$('fd2').value}.xlsx`);
+};
+
+/* ---------- Visualisasi grafik (Chart.js, gaya matplotlib) ---------- */
+const PCOL = new Map();   // warna kustom per parameter (indeks kolom)
+function colorOf(c) { return PCOL.get(c) || GCOL[c % GCOL.length]; }
+function resetPcolors() { PCOL.clear(); }
+function buildGcolUI() {
+  $('gCols').innerHTML = P.map((p, c) =>
+    `<span class="gcol"><input type="color" value="${PCOL.get(c) || GCOL[c % GCOL.length]}" data-c="${c}" title="Warna garis ${p.name}"><span>${p.name.replace(' (', '<br>(')}</span></span>`).join('');
+}
+function renderChart() {
+  if (!view.length) { if (chart) { chart.destroy(); chart = null; } $('gEmpty').textContent = 'Tidak ada data pada filter ini.'; $('gEmpty').hidden = false; $('gCanvasBox').hidden = true; return; }
+  $('gEmpty').hidden = true; $('gCanvasBox').hidden = false;
+  $('gCanvasBox').style.background = $('gbg').value;   // pratinjau warna latar di layar
+  const sel = [...$('gw').selectedOptions].map(o => +o.value).filter(v => !isNaN(v));
+  if (!sel.length) { if (chart) { chart.destroy(); chart = null; } $('gCanvasBox').hidden = true; $('gEmpty').textContent = 'Pilih minimal satu parameter.'; $('gEmpty').hidden = false; return; }
+  $('gEmpty').textContent = 'Tidak ada data pada filter ini.';
+  const typ = $('gt').value;
+  const up = view.slice().sort((a, b) => a.ts - b.ts).map(r => ({ ts: r.ts * 6e4, val: r.val }));   // urut waktu naik; ts menit → milidetik untuk grafik
+
+  // ---------- Agregasi sumbu waktu: rentang panjang diringkas agar grafik tetap terbaca ----------
+  // Otomatis: <=3 hari apa adanya, <=14 hari per jam, <=70 hari per hari, <=400 hari per minggu, selain itu per bulan.
+  const HH = 36e5, DAY = 864e5, WEEK = 6048e5;             // ms: 1 jam, 1 hari, 7 hari
+  const span = up.length ? up[up.length - 1].ts - up[0].ts : 0;
+  let mode = $('gba').value;
+  if (mode === 'auto') mode = span <= 3 * DAY ? 'none' : span <= 14 * DAY ? 'h' : span <= 70 * DAY ? 'd' : span <= 400 * DAY ? 'w' : 'm';
+  let pts = up, labels;
+  if (mode !== 'none') {
+    const keyOf = r => mode === 'h' ? Math.floor(r.ts / HH)
+      : mode === 'd' ? Math.floor(r.ts / DAY)
+      : mode === 'w' ? Math.floor((r.ts + 4 * DAY) / WEEK)                       // minggu dimulai Senin
+      : (new Date(r.ts).getUTCFullYear() * 12 + new Date(r.ts).getUTCMonth());   // indeks bulan
+    const statF = $('gs').value === 'max' ? (a => a.reduce((x, y) => y > x ? y : x))
+      : $('gs').value === 'min' ? (a => a.reduce((x, y) => y < x ? y : x))
+      : (a => a.reduce((x, y) => x + y, 0) / a.length);
+    const statName = $('gs').value === 'max' ? 'maksimum' : $('gs').value === 'min' ? 'minimum' : 'rata-rata';
+    const modeName = mode === 'h' ? 'jam' : mode === 'd' ? 'hari' : mode === 'w' ? 'minggu' : 'bulan';
+    const groups = new Map();
+    for (const r of up) {
+      const k = keyOf(r);
+      let g = groups.get(k);
+      if (!g) {
+        g = { ts: mode === 'h' ? k * HH : mode === 'd' ? k * DAY : mode === 'w' ? k * WEEK - 4 * DAY : Date.UTC(Math.floor(k / 12), k % 12, 1),
+              vals: P.map(() => []) };
+        groups.set(k, g);
+      }
+      r.val.forEach((v, i) => { if (v != null) g.vals[i].push(v); });
+    }
+    pts = [...groups.values()].sort((a, b) => a.ts - b.ts).map(g => ({ ts: g.ts, val: g.vals.map(a => a.length ? statF(a) : null) }));
+    labels = pts.map(r => tsLabel(r.ts, mode));
+    $('gAgg').textContent = `Grafik memakai ${statName} per ${modeName}: ${pts.length.toLocaleString('id-ID')} titik dari ${up.length.toLocaleString('id-ID')} data. `;
+  } else {
+    labels = up.map(r => tsLabel(r.ts));
+    $('gAgg').textContent = '';
+  }
+  const isScatter = typ === 'scatter';
+  const datasets = sel.map(c => {
+    const col = colorOf(c);
+    return {
+      label: P[c].name,
+      data: isScatter ? pts.map(r => ({ x: r.ts, y: r.val[c] == null ? null : +r.val[c].toFixed(3) }))
+                      : pts.map(r => r.val[c] == null ? null : +r.val[c].toFixed(3)),
+      borderColor: col, backgroundColor: col + '33', pointBackgroundColor: col, pointBorderColor: col,
+      borderWidth: $('gl').checked ? 1.2 : 2, pointRadius: isScatter ? 3.5 : ($('gp').checked ? 2 : 0),
+      showLine: !isScatter, pointHoverRadius: 5, tension: 0.25, fill: $('gfl').checked, spanGaps: false,
+    };
+  });
+  if (chart) chart.destroy();
+  chart = new Chart($('gc'), {
+    type: typ,
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
+      devicePixelRatio: $('g2x').checked ? 2 : 1,
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      scales: (() => {
+        const xTickMode = mode === 'none' ? 'min' : mode === 'h' ? 'h' : 'd';
+        const base = {
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: typ === 'scatter' ? 10 : 12, color: '#444', font: { size: 11 } },
+          grid: { display: $('ggx').checked, color: '#e5e5e5' }, border: { color: '#8a8a8a' }
+        };
+        if (typ === 'scatter') {          // scatter: sumbu X linear (milidetik), bukan kategori label
+          base.type = 'linear'; base.offset = false;
+          base.ticks.callback = v => tsLabel(v, xTickMode);
+          const t1 = pts[0].ts, t2 = pts[pts.length - 1].ts, m = Math.max(6e4, (t2 - t1) * 0.02);
+          base.min = t1 - m; base.max = t2 + m;
+        }
+        return {
+          x: base,
+          y: { ticks: { color: '#444', font: { size: 11 } },
+               grid: { color: $('ggy').checked ? '#e5e5e5' : 'transparent' }, border: { display: false } }
+        };
+      })(),
+      plugins: {
+        legend: { display: datasets.length > 1, position: 'top', align: 'end',
+                  labels: { color: '#333', boxWidth: 24, boxHeight: 2, font: { size: 11 } } },
+        title: { display: !!$('gtitle').value.trim(), text: $('gtitle').value.trim(), color: '#222', font: { size: 14 }, padding: { bottom: 6 } },
+        tooltip: { backgroundColor: 'rgba(28,28,28,.92)', titleFont: { size: 11 }, bodyFont: { size: 11 }, padding: 8,
+                   callbacks: { title: items => typ === 'scatter' ? tsLabel(items[0].parsed.x, mode === 'none' ? 'min' : mode === 'h' ? 'h' : 'd') : items[0].label,
+                                label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y}` } },
+        zoom: { pan: { enabled: true, mode: 'x' },
+                zoom: { wheel: { enabled: true, speed: 0.08 }, pinch: { enabled: true }, drag: { enabled: false }, mode: 'x' },
+                limits: { x: { min: 'original', max: 'original' } } }
+      }
+    }
+  });
+}
+['gt', 'gw', 'gl', 'gp', 'gfl', 'ggx', 'ggy', 'gba', 'gs', 'gbg', 'gtitle', 'g2x'].forEach(id => { $(id).addEventListener('change', renderChart); });
+$('gCols').addEventListener('input', e => { if (e.target.dataset.c != null) { PCOL.set(+e.target.dataset.c, e.target.value); renderChart(); } });
+$('gzr').onclick = renderChart;
+// Unduh JPG: canvas digambar ulang di atas kanvas baru yang sudah diisi warna latar,
+// karena toDataURL('image/jpeg') mengisi area transparan dengan hitam.
+$('gsave').onclick = () => {
+  if (!chart) return;
+  const src = $('gc');
+  const out = document.createElement('canvas');
+  out.width = src.width; out.height = src.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = $('gbg').value || '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/jpeg', 0.95);
+  a.download = `Grafik_${$('fm').value}_${$('fd1').value}_${$('fd2').value}.jpg`;
+  a.click();
 };
 </script>
 </body>
